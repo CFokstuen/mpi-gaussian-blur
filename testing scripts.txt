@@ -1,0 +1,36 @@
+# ==============================================================================
+# REGULAR
+# ==============================================================================
+
+# Sigma = 2
+mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma2.bmp 2
+
+# Sigma = 7
+mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma7.bmp 7
+
+# Sigma = 20
+mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma20.bmp 20
+
+# ==============================================================================
+# LARGE
+# ==============================================================================
+
+# Sigma = 5
+mpirun -np 12 build/gaussian_mpi images/pencils_large.bmp output/pencils_large_sigma15.bmp 15
+
+# Sigma = 30
+mpirun -np 12 build/gaussian_mpi images/pencils_large.bmp output/pencils_large_sigma50.bmp 50
+
+# Sigma = 60
+mpirun -np 12 build/gaussian_mpi images/pencils_large.bmp output/pencils_large_sigma90.bmp 90
+
+# ==============================================================================
+# PROCESS SCALABILITY
+# ==============================================================================
+
+# The following demonstrates process (proc.) scaling on the normal pencil image with sigma=20
+
+mpirun -np 8 build/gaussian_mpi images/pencils.bmp output/test_8proc.bmp 20
+mpirun -np 16 build/gaussian_mpi images/pencils.bmp output/test_16proc.bmp 20
+mpirun -np 32 build/gaussian_mpi images/pencils.bmp output/test_32proc.bmp 20
+mpirun -np 64 build/gaussian_mpi images/pencils.bmp output/test_64proc.bmp 20

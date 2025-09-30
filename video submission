@@ -1,0 +1,51 @@
+Video Script: Gaussian Blur with MPI Tree Topology
+
+
+INTRODUCTION (30 seconds)
+
+"Hello, I'm Carl Fokstuen, and this is my demonstration of Assignment 5, everything is blurry.
+
+Here I have implemented a parallel Gaussian blur using MPI with a binary tree topology.
+
+Gaussian blur is an image processing technique that creates a blur effect by applying a weighted average to each pixel based on its neighbors.
+The weights are determined by the Gaussian function with a standard deviation parameter called sigma. Higher sigma values create stronger blur."
+
+
+CODE WALKTHROUGH (2 minutes)
+
+
+[Screen: Open mpi_comms.c, show distributeImageData function]
+
+"The key requirement was implementing tree topology rather than star topology.
+In tree topology, process 0 doesn't communicate with all processes directly. Instead, data flows through a binary tree structure.
+
+
+[Highlight getTreeChildren call]
+
+Each process identifies its children using the binary tree formula: left child equals 2 times rank plus 1, right child equals 2 times rank plus 2.
+
+
+[Scroll to calculateSubtreeRange function]
+
+The critical insight is that each internal node needs data for its entire subtree,
+not just its own work portion. This helper function recursively calculates the row range needed for a process and all its descendants.
+
+
+[Show the forwarding logic in distributeImageData]
+
+When a non-root process receives its subtree data, it extracts its own portion,
+then forwards the appropriate sections to each child.
+
+This enables parallel communication - process 0 sends to 1 and 2 simultaneously,
+then 1 sends to 3 and 4 while 2 sends to 5 and 6.
+
+
+[Show overlap handling]
+
+For convolution, edge processes need overlap regions from neighboring rows. The kernel origin determines how much overlap. We add this when distributing data, then trim it after processing."
+DEMONSTRATION (2 minutes)
+
+
+[Screen: Terminal, show compilation]
+
+"Let me demonstrate the program working. First, compiling with the makefile."
