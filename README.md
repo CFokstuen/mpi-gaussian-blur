@@ -2,7 +2,7 @@
 
 Parallel Gaussian blur implementation in **C** using **MPI**, featuring **binary-tree topology** for distributing and collecting image data.
 
-> **Platform note:** Unix-like systems only. Requires `make`, `mpicc`, and `mpirun`.
+> **Note:** Unix-like systems only. Requires `make`, `mpicc`, and `mpirun`.
 
 ---
 
@@ -48,7 +48,7 @@ Key features:
 
 ---
 
-## How It Works
+## Process
 
 1. **Argument parsing & MPI init**
    ```
