@@ -1,8 +1,8 @@
-# COSC530 – Assignment 5: "Everything is blurry" (MPI Gaussian Blur)
+# Everything is blurry - MPI Gaussian Blur
 
 Parallel Gaussian blur implementation in **C** using **MPI**, featuring **binary-tree topology** for distributing and collecting image data.
 
-> **Platform note:** Unix-like systems only (Linux HPC nodes, macOS with an MPI toolchain). Requires `make`, `mpicc`, and `mpirun`.
+> **Platform note:** Unix-like systems only. Requires `make`, `mpicc`, and `mpirun`.
 
 ---
 
@@ -108,8 +108,6 @@ See `testing scripts.txt` for sigma sweeps and process-scaling examples.
 
 ## Images / Results
 
-> GitHub can render PNG/JPG inline reliably. BMP rendering may be inconsistent — convert to PNG and update links below if needed.
-
 **Input (small)**
 ![pencils.bmp](images/pencils.bmp)
 
@@ -130,4 +128,4 @@ See `testing scripts.txt` for sigma sweeps and process-scaling examples.
 
 - **Author:** Carl Fokstuen
 - QDBMP library included (`qdbmp.c/.h`)
-- Some structure adapted from COSC530 starter materials (per file headers)
+- 
