@@ -109,9 +109,11 @@ See `testing scripts.txt` for sigma sweeps and process-scaling examples.
 ## Images / Results
 
 **Input (small)**
+
 ![pencils.bmp](images/pencils.bmp)
 
 **Input (large)**
+
 ![pencils_large.bmp](images/pencils_large.bmp)
 
 ---
