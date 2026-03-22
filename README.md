@@ -1,21 +1,18 @@
-# COSC530 – Assignment 5: “Everything is blurry” (MPI Gaussian Blur)
+# COSC530 – Assignment 5: "Everything is blurry" (MPI Gaussian Blur)
 
-Parallel Gaussian blur implementation in **C** using **MPI**, featuring **binary-tree (tree topology)** distribution/collection of image data.
+Parallel Gaussian blur implementation in **C** using **MPI**, featuring **binary-tree topology** for distributing and collecting image data.
 
-**Platform note:** This project is intended to be built and run on **Unix-like systems only** (e.g., Linux HPC nodes, macOS with MPI toolchain). The provided build/run workflow assumes standard Unix tooling (`make`, `mpicc`, `mpirun`).
+> **Platform note:** Unix-like systems only (Linux HPC nodes, macOS with an MPI toolchain). Requires `make`, `mpicc`, and `mpirun`.
 
 ---
 
 ## Table of Contents
 - [Project Overview](#project-overview)
-- [Unix-Only Requirements](#unix-only-requirements)
 - [Repository Structure](#repository-structure)
-- [How It Works (High Level)](#how-it-works-high-level)
-- [Build Instructions (Unix)](#build-instructions-unix)
-- [Run Instructions (Unix)](#run-instructions-unix)
-- [Testing / Example Commands](#testing--example-commands)
+- [How It Works](#how-it-works)
+- [Build Instructions](#build-instructions)
+- [Usage](#usage)
 - [Output](#output)
-- [Images / Results (add your two images here)](#images--results-add-your-two-images-here)
 - [Notes / Troubleshooting](#notes--troubleshooting)
 - [Credits](#credits)
 
@@ -23,176 +20,114 @@ Parallel Gaussian blur implementation in **C** using **MPI**, featuring **binary
 
 ## Project Overview
 
-This project applies a **Gaussian blur** to bitmap images in parallel using **MPI**.
+Applies a **Gaussian blur** to bitmap images in parallel using **MPI**.
 
 Key features:
-- **Gaussian kernel generation** based on a provided **standard deviation (sigma)**.
-- **Parallel convolution** across multiple MPI processes.
-- **Binary tree topology** used to distribute and collect image segments.
-- Kernel visualization written to:
-  - `output/kernel.bmp`
-
----
-
-## Unix-Only Requirements
-
-This repository assumes a Unix-like environment. You’ll need:
-
-- A Unix-like OS (Linux recommended; macOS also works if MPI is installed)
-- `make`
-- An MPI implementation that provides:
-  - `mpicc`
-  - `mpirun` (or `srun` on SLURM-based clusters)
-- A working C toolchain (typically installed with your MPI distribution)
-
-> Windows is not a supported target for this project as-is (the Makefile and expected tooling are Unix-oriented).
+- Gaussian kernel generation from a user-supplied **sigma (standard deviation)**
+- Parallel convolution across multiple MPI processes
+- **Binary tree topology** for distributing image segments and collecting results
+- Kernel visualisation written to `output/kernel.bmp`
 
 ---
 
 ## Repository Structure
 
-- `gaussian_mpi.c`  
-  Main MPI program: parses arguments, generates kernel, distributes image data, performs convolution, trims overlap, and collects results.
-
-- `gaussian_Lib.c` / `gaussian_Lib.h`  
-  Gaussian kernel generation, color mapping utilities, bitmap creation from matrices, and convolution helper functions.
-
-- `mpi_comms.c` / `mpi_comms.h`  
-  MPI communication utilities (tree distribution/collection).
-
-- `qdbmp.c` / `qdbmp.h`  
-  BMP read/write helper library.
-
-- `makefile`  
-  Build + helper targets (`all`, `clean`, `clean_all`, `run`, `run_large`).
-
-- `images/`  
-  Input images:
-  - `images/pencils.bmp`
-  - `images/pencils_large.bmp`
-
-- `output/`  
-  Created automatically; holds results and kernel visualization.
-
-- `testing scripts.txt`  
-  A set of example `mpirun` commands for different sigmas and process counts.
+```
+.
+├── gaussian_mpi.c          # Main MPI program
+├── gaussian_Lib.c/.h       # Kernel generation, convolution, bitmap utilities
+├── mpi_comms.c/.h          # Tree-topology MPI communication
+├── qdbmp.c/.h              # BMP read/write library
+├── makefile
+├── images/
+│   ├── pencils.bmp
+│   └── pencils_large.bmp
+├── output/                 # Created automatically; holds results
+└── testing scripts.txt     # Example mpirun commands
+```
 
 ---
 
-## How It Works (High Level)
+## How It Works
 
-1. **MPI init** and argument validation:
-   ```bash
-   gaussian_mpi <input file> <output file> <standard deviation>
+1. **Argument parsing & MPI init**
+   ```
+   gaussian_mpi <input.bmp> <output.bmp> <sigma>
    ```
 
-2. **Kernel generation**  
-   A Gaussian kernel is generated from `sd` (sigma). Kernel size is computed from sigma.
+2. **Kernel generation** — A Gaussian kernel is derived from `sigma`; kernel size is computed automatically.
 
-3. **Image distribution (tree topology)**  
-   Rank 0 reads the full BMP and distributes subregions down a binary tree. Overlap (halo) rows are included so each process can convolve correctly at its boundaries.
+3. **Image distribution (tree topology)** — Rank 0 reads the full BMP and distributes subregions down the binary tree. Halo (overlap) rows are included so each process can convolve correctly at its boundaries.
 
-4. **Local convolution**  
-   Each process applies Gaussian convolution to its local bitmap segment.
+4. **Local convolution** — Each process applies Gaussian convolution to its local segment.
 
-5. **Trim overlap**  
-   Overlap rows are removed so the final assembly does not duplicate blurred rows.
+5. **Trim overlap** — Halo rows are stripped so the final assembly contains no duplicated blurred rows.
 
-6. **Collect results (tree topology)**  
-   Pieces are collected up the tree to rank 0, then rank 0 writes the final output BMP.
+6. **Collect results (tree topology)** — Segments travel back up the tree to rank 0, which writes the final output BMP.
 
 ---
 
-## Build Instructions (Unix)
+## Build Instructions
 
-### Build
 ```bash
+# Build
 make
-```
 
-This creates:
-- `build/gaussian_mpi`
-- `build/*.o`
-- `output/` directory (if missing)
-
-### Clean
-```bash
+# Remove build artefacts and executables
 make clean
-```
 
-### Clean everything (including generated BMP outputs)
-```bash
+# Remove everything including generated BMP outputs
 make clean_all
 ```
 
 ---
 
-## Run Instructions (Unix)
-
-### Usage
-```bash
-mpirun -np <num_procs> build/gaussian_mpi <input.bmp> <output.bmp> <sigma>
-```
-
-Example:
-```bash
-mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma20.bmp 20
-```
-
-### On SLURM clusters (optional pattern)
-Some systems prefer `srun`:
-```bash
-srun -n 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma20.bmp 20
-```
-
----
-
-## Testing / Example Commands
-
-See `testing scripts.txt` for more, including sigma sweeps and process scaling tests.
-
-A few examples:
+## Usage
 
 ```bash
-mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma2.bmp 2
-mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma7.bmp 7
-mpirun -np 12 build/gaussian_mpi images/pencils.bmp output/pencils_sigma20.bmp 20
+mpirun -np <num_procs> ./gaussian_mpi <input.bmp> <output.bmp> <sigma>
 ```
+
+**Example:**
+```bash
+mpirun -np 12 ./gaussian_mpi images/pencils.bmp output/pencils_sigma20.bmp 20
+```
+
+See `testing scripts.txt` for sigma sweeps and process-scaling examples.
 
 ---
 
 ## Output
 
-Generated files (typical):
-- Blurred image output you specify (e.g., `output/pencils_sigma20.bmp`)
-- Kernel visualization:
-  - `output/kernel.bmp`
+| File | Description |
+|---|---|
+| `output/<your_output>.bmp` | Blurred image |
+| `output/kernel.bmp` | Kernel visualisation |
 
 ---
 
-## Images / Results (add your two images here)
+## Images / Results
 
-Put your images in the repo (common choice: `images/` or `output/`) and update the paths below.
+> GitHub can render PNG/JPG inline reliably. BMP rendering may be inconsistent — convert to PNG and update links below if needed.
 
-### Image 1
-![Image 1 - description goes here](images/REPLACE_WITH_IMAGE_1.bmp)
+**Input (small)**
+![pencils.bmp](images/pencils.bmp)
 
-### Image 2
-![Image 2 - description goes here](output/REPLACE_WITH_IMAGE_2.bmp)
-
-> Note: GitHub reliably renders PNG/JPG inline. BMP rendering may be inconsistent in README display. If the images don’t show, export them to `.png` and update the links.
+**Input (large)**
+![pencils_large.bmp](images/pencils_large.bmp)
 
 ---
 
 ## Notes / Troubleshooting
 
-- If you see an MPI runtime error, verify your MPI installation and that `mpirun` matches the `mpicc` you used to build.
-- If `sigma <= 0`, the program exits with an error (sigma must be positive).
-- The Makefile and commands assume Unix path conventions and shell utilities.
+- **MPI runtime error** — Verify your MPI installation and that `mpirun` matches the `mpicc` used to build.
+- **sigma ≤ 0** — The program exits with an error; sigma must be a positive value.
+- **BMP images not rendering on GitHub** — Export to PNG and update the image links above.
 
 ---
 
 ## Credits
 
-- Author: Carl Fokstuen  
-- QDBMP library included (`
+- **Author:** Carl Fokstuen
+- QDBMP library included (`qdbmp.c/.h`)
+- Some structure adapted from COSC530 starter materials (per file headers)
