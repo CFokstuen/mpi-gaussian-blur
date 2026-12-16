@@ -1,8 +1,6 @@
 /**
  * @file    mpi_comms.c
- * @author  Carl Fokstuen (220124191)
- * @course  COSC530 - Parallel and Distributed Computing
- * @assign  Assignment 5 - Everything is blurry
+ * @author  Carl Fokstuen
  * @date    September 30, 2025
  *
  * @brief   MPI communication functions for processing parallel Gaussian blurs.

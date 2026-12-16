@@ -3,7 +3,7 @@ Video Script: Gaussian Blur with MPI Tree Topology
 
 INTRODUCTION (30 seconds)
 
-"Hello, I'm Carl Fokstuen, and this is my demonstration of Assignment 5, everything is blurry.
+"Hello, I'm Carl Fokstuen, and this is my demonstration of Gaussian blur with MPI.
 
 Here I have implemented a parallel Gaussian blur using MPI with a binary tree topology.
 

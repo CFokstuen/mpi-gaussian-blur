@@ -1,133 +1,138 @@
-# Everything is blurry - MPI Gaussian Blur
+# MPI Gaussian Blur
 
-Parallel Gaussian blur implementation in **C** using **MPI**, featuring **binary-tree topology** for distributing and collecting image data.
+## Overview
 
-> **Note:** Unix-like systems only. Requires `make`, `mpicc`, and `mpirun`.
+This C program applies a Gaussian blur to BMP images using the Message Passing Interface (MPI). Rank 0 distributes horizontal strips through a binary tree. Each process filters its strip, then sends the finished rows directly to rank 0 for assembly.
 
----
+## Author
 
-## Table of Contents
-- [Project Overview](#project-overview)
-- [Repository Structure](#repository-structure)
-- [How It Works](#how-it-works)
-- [Build Instructions](#build-instructions)
-- [Usage](#usage)
-- [Output](#output)
-- [Notes / Troubleshooting](#notes--troubleshooting)
-- [Credits](#credits)
+- **Carl Fokstuen**
 
----
+## Features
 
-## Project Overview
+- Adjustable blur strength using the standard deviation (sigma)
+- Parallel convolution with overlapping rows at process boundaries
+- A colour visualisation of the Gaussian kernel in `output/kernel.bmp`
+- Two sample images for comparing blur strength and processing time
 
-Applies a **Gaussian blur** to bitmap images in parallel using **MPI**.
+## Requirements
 
-Key features:
-- Gaussian kernel generation from a user-supplied **sigma (standard deviation)**
-- Parallel convolution across multiple MPI processes
-- **Binary tree topology** for distributing image segments and collecting results
-- Kernel visualisation written to `output/kernel.bmp`
+- A Unix-like environment with Make and a C compiler
+- An MPI implementation providing `mpicc` and `mpirun`
+- The C maths library (`libm`)
 
----
+## Compilation
 
-## Repository Structure
-
-```
-.
-├── gaussian_mpi.c          # Main MPI program
-├── gaussian_Lib.c/.h       # Kernel generation, convolution, bitmap utilities
-├── mpi_comms.c/.h          # Tree-topology MPI communication
-├── qdbmp.c/.h              # BMP read/write library
-├── makefile
-├── images/
-│   ├── pencils.bmp
-│   └── pencils_large.bmp
-├── output/                 # Created automatically; holds results
-└── testing scripts.txt     # Example mpirun commands
-```
-
----
-
-## Process
-
-1. **Argument parsing & MPI init**
-   ```
-   gaussian_mpi <input.bmp> <output.bmp> <sigma>
-   ```
-
-2. **Kernel generation** — A Gaussian kernel is derived from `sigma`; kernel size is computed automatically.
-
-3. **Image distribution (tree topology)** — Rank 0 reads the full BMP and distributes subregions down the binary tree. Halo (overlap) rows are included so each process can convolve correctly at its boundaries.
-
-4. **Local convolution** — Each process applies Gaussian convolution to its local segment.
-
-5. **Trim overlap** — Halo rows are stripped so the final assembly contains no duplicated blurred rows.
-
-6. **Collect results (tree topology)** — Segments travel back up the tree to rank 0, which writes the final output BMP.
-
----
-
-## Build Instructions
-
-```bash
-# Build
+```sh
 make
-
-# Remove build artefacts and executables
-make clean
-
-# Remove everything including generated BMP outputs
-make clean_all
 ```
 
----
+Run commands from the repository root. Make creates `build/` and `output/` and places the executable in `build/gaussian_mpi`.
 
 ## Usage
 
-```bash
-mpirun -np <num_procs> ./gaussian_mpi <input.bmp> <output.bmp> <sigma>
+```sh
+mpirun -np <processes> ./build/gaussian_mpi <input.bmp> <output.bmp> <sigma>
 ```
 
-**Example:**
-```bash
-mpirun -np 12 ./gaussian_mpi images/pencils.bmp output/pencils_sigma20.bmp 20
+### Parameters
+
+| Argument | Meaning |
+| --- | --- |
+| `processes` | Number of MPI processes, including rank 0 |
+| `input.bmp` | Source bitmap |
+| `output.bmp` | Destination for the blurred image |
+| `sigma` | Standard deviation in pixels. Use a positive integer. Larger values produce a stronger blur. |
+
+### Examples
+
+```sh
+# Compare two blur strengths on the smaller image
+mpirun -np 4 ./build/gaussian_mpi images/pencils.bmp output/pencils_sigma2.bmp 2
+mpirun -np 4 ./build/gaussian_mpi images/pencils.bmp output/pencils_sigma7.bmp 7
+
+# Process the larger image with eight processes
+mpirun -np 8 ./build/gaussian_mpi images/pencils_large.bmp output/large_sigma15.bmp 15
 ```
 
-See `testing scripts.txt` for sigma sweeps and process-scaling examples.
+### Sample Images
 
----
+**Small input, 518 × 346 pixels**
 
-## Output
+![Small pencil image](images/pencils.bmp)
 
-| File | Description |
-|---|---|
-| `output/<your_output>.bmp` | Blurred image |
-| `output/kernel.bmp` | Kernel visualisation |
+**Large input, 5184 × 3456 pixels**
 
----
+![Large pencil image](images/pencils_large.bmp)
 
-## Images / Results
+## File Structure
 
-**Input (small)**
+```text
+.
+├── gaussian_mpi.c       # MPI initialisation, filtering and output
+├── gaussian_Lib.c       # Gaussian kernel and convolution
+├── gaussian_Lib.h       # Image processing interface
+├── mpi_comms.c          # Row distribution and collection
+├── mpi_comms.h          # Communication interface
+├── qdbmp.c              # BMP library
+├── qdbmp.h              # BMP library interface
+├── images/
+│   ├── pencils.bmp
+│   └── pencils_large.bmp
+├── makefile
+├── testing scripts.txt  # Additional MPI runs
+├── demo-script.txt      # Walkthrough of the distribution algorithm
+└── README.md
+```
 
-![pencils.bmp](images/pencils.bmp)
+## Algorithm
 
-**Input (large)**
+1. Each process builds a Gaussian kernel with a radius of three times sigma.
+2. Rank 0 reads the bitmap and saves a visualisation of the kernel.
+3. Each parent forwards the rows needed by its children and their descendants.
+4. Each process filters its assigned rows using neighbouring rows for context.
+5. Processes trim the overlap and send their completed strips directly to rank 0.
+6. Rank 0 places the strips at their original row offsets and saves the result.
 
-![pencils_large.bmp](images/pencils_large.bmp)
+## Example Output
 
----
+For the first example, the program reports the following values along with the processing time.
 
-## Notes / Troubleshooting
+```text
+Image dimensions: 518x346
+Kernel size: 13x13 (SD=2.0)
+Using 4 MPI processes
+Output written to: output/pencils_sigma2.bmp
+```
 
-- **MPI runtime error** — Verify your MPI installation and that `mpirun` matches the `mpicc` used to build.
-- **sigma ≤ 0** — The program exits with an error; sigma must be a positive value.
-- **BMP images not rendering on GitHub** — Export to PNG and update the image links above.
+## Implementation Details
 
----
+For integer sigma, the kernel is a square with side length `6 × sigma + 1`. At sigma 2, each interior pixel uses a 13 × 13 neighbourhood. A process therefore needs six extra rows at each internal boundary.
 
-## Credits
+The image distribution uses a binary tree. For a process of rank `r`, the child ranks are `2r + 1` and `2r + 2` when those ranks exist.
 
-- **Author:** Carl Fokstuen
-- QDBMP library included (`qdbmp.c/.h`)
-- 
+## Technical Notes
+
+- Use the direct `mpirun` commands above. The makefile's `run` and `run_large` targets look for the executable in the repository root.
+- Choose a process count that leaves each strip at least as many rows as the kernel radius.
+- Each run replaces `output/kernel.bmp`. Save a copy before changing sigma to compare kernels.
+- The Gaussian routines adapt starter code. Bitmap handling uses Chai Braudo's [QDBMP](https://qdbmp.sourceforge.net/) library under the MIT licence.
+
+## Cleaning Up
+
+```sh
+make clean       # Remove build files, backup files and output/kernel.bmp
+make clean_all   # Also remove all BMP files in output/
+```
+
+## Testing
+
+Compare a single-process run with a four-process run using identical inputs.
+
+```sh
+mpirun -np 1 ./build/gaussian_mpi images/pencils.bmp output/one.bmp 2
+mpirun -np 4 ./build/gaussian_mpi images/pencils.bmp output/four.bmp 2
+cmp output/one.bmp output/four.bmp
+```
+
+A silent `cmp` with exit status 0 indicates byte-for-byte agreement. See `testing scripts.txt` for more examples.

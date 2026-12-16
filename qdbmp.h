@@ -4,8 +4,6 @@
  * @source  QDBMP - Quick n' Dirty BMP library v1.0.0 (2007)
  *          http://qdbmp.sourceforge.net
  * @license MIT License
- * @note    This library was provided as part of UNE COSC530 course materials
- *          Retrieved from: http://turing.une.edu.au/~cosc330/
  */
 
 #ifndef _BMP_H_

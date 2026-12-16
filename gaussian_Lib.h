@@ -1,15 +1,13 @@
 /**
  * @file    gaussian_Lib.h
- * @author  Carl Fokstuen (220124191)
- * @course  COSC530 - Parallel and Distributed Computing
- * @assign  Assignment 5 - Everything is blurry
+ * @author  Carl Fokstuen
  * @date    September 30, 2025
  *
  * @brief   The header file for the Gaussian blur utility.
  * @details This file declares functions for 1. Gaussian kernel generation,
  *          2. HSV-style colour gradient computation, 3. bitmap conversions
  *          from matrices, and 4. convolutions for image processing.
- * @note    Functions based on starter code provided in COSC530's course
+ * @note    Functions based on starter code provided in the original
  *          materials.
  */
 

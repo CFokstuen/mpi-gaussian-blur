@@ -1,8 +1,6 @@
 /**
  * @file    gaussian_mpi.c
- * @author  Carl Fokstuen (220124191)
- * @course  COSC530 - Parallel and Distributed Computing
- * @assign  Assignment 5 - Everything is blurry
+ * @author  Carl Fokstuen
  * @date    September 30, 2025
  *
  * @brief   Parallel implementation of the Gaussian blur using MPI with the tree
@@ -11,9 +9,9 @@
  *          parallel processing. Moreover, process 0 reads from the input and
  *          then distributes its parts to worker processes via a binary tree
  *          topology. Each process applies a convolution to its assigned part,
- *          then results are collected via the tree back to process 0 for output
- * @note    General code structure (single proces) has been adapted from the
- *          starter code provided in COSC530's assessment materials.
+ *          then workers send their results directly to process 0 for output.
+ * @note    The single-process structure has been adapted from the
+ *          starter code provided in the original materials.
  */
 
 #include <mpi.h>

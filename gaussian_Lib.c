@@ -1,8 +1,6 @@
 /**
  * @file    gaussian_Lib.c
- * @author  Carl Fokstuen (220124191)
- * @course  COSC530 - Parallel and Distributed Computing
- * @assign  Assignment 5 - Everything is blurry
+ * @author  Carl Fokstuen
  * @date    September 30, 2025
  *
  * @brief   This file contains the utility functions for Gaussian blur
@@ -13,7 +11,7 @@
  * @note    The core algorithms as they relate to `generateGaussianKernel`,
  *          `GroundColorMix`, `bitmapFromSquareMatrix`, and `applyConvolution`
  *          functions have been adapted from the starter code provided in
- *          COSC530's assessment materials.
+ *          the original materials.
  */
 
 #include "gaussian_Lib.h"

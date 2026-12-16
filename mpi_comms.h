@@ -1,8 +1,6 @@
 /**
  * @file    mpi_comms.h
- * @author  Carl Fokstuen (220124191)
- * @course  COSC530 - Parallel and Distributed Computing
- * @assign  Assignment 5 - Everything is blurry
+ * @author  Carl Fokstuen
  * @date    September 30, 2025
  *
  * @brief   The header file for the MPI communication function in the  parallel
